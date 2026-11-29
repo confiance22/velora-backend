@@ -40,5 +40,17 @@ velora:
   cors:
     allowed-origins: ${VELORA_CORS_ORIGINS:http://localhost:5173}
   seed:
+    accounts-enabled: ${VELORA_SEED_ACCOUNTS:true}
     admin-password: ${VELORA_SEED_ADMIN_PASSWORD:Admin@123}
     demo-password: ${VELORA_SEED_DEMO_PASSWORD:Rider@123}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true

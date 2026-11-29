@@ -70,7 +70,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/bikes/**").hasRole("ADMIN")
                         .requestMatchers("/api/bookings/**").authenticated()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
-                                "/v3/api-docs.yaml", "/error", "/h2-console/**").permitAll()
+                                "/v3/api-docs.yaml", "/actuator/health", "/error", "/h2-console/**").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(authenticationEntryPoint)

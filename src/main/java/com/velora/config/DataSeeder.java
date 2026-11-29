@@ -9,7 +9,6 @@ import com.velora.repository.BikeRepository;
 import com.velora.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,11 +21,9 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Idempotent dev-only seed: demo accounts and the six VELORA fleet bikes.
- * Production never runs this component.
+ * Idempotent seed for the six VELORA fleet bikes and, when enabled, the demo accounts.
  */
 @Component
-@Profile("dev")
 public class DataSeeder implements CommandLineRunner {
 
     private final UserRepository userRepository;
@@ -39,6 +36,9 @@ public class DataSeeder implements CommandLineRunner {
     @Value("${velora.seed.demo-password}")
     private String demoPassword;
 
+    @Value("${velora.seed.accounts-enabled}")
+    private boolean accountsEnabled;
+
     public DataSeeder(UserRepository userRepository,
                       BikeRepository bikeRepository,
                       PasswordEncoder passwordEncoder) {
@@ -50,10 +50,12 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        seedUser("Velora Admin", "admin@velora.com", "+10000000000",
-                Role.ADMIN, adminPassword);
-        seedUser("Demo Rider", "demo@velora.com", "+10000000001",
-                Role.USER, demoPassword);
+        if (accountsEnabled) {
+            seedUser("Velora Admin", "admin@velora.com", "+10000000000",
+                    Role.ADMIN, adminPassword);
+            seedUser("Demo Rider", "demo@velora.com", "+10000000001",
+                    Role.USER, demoPassword);
+        }
 
         if (bikeRepository.count() > 0) {
             return;

@@ -30,14 +30,37 @@ Development defaults are safe for local use. Production must supply its own valu
 | --- | --- | --- |
 | `VELORA_JWT_SECRET` | dev-only value | JWT signing secret; required in production |
 | `VELORA_JWT_EXPIRATION_MS` | `86400000` | Token lifetime |
-| `VELORA_CORS_ORIGINS` | `http://localhost:5173` | Allowed frontend origin |
+| `VELORA_CORS_ORIGINS` | `http://localhost:5173` | Comma-separated allowed frontend origins |
+| `VELORA_SEED_ACCOUNTS` | `true` | Seeds demo accounts when the database has no matching email |
 | `VELORA_SEED_ADMIN_PASSWORD` | `Admin@123` | Seeded admin password |
 | `VELORA_SEED_DEMO_PASSWORD` | `Rider@123` | Seeded rider password |
-| `SPRING_DATASOURCE_URL` | local PostgreSQL URL | Production datasource URL |
-| `SPRING_DATASOURCE_USERNAME` | `postgres` | Production datasource user |
-| `SPRING_DATASOURCE_PASSWORD` | empty | Production datasource password |
+| `SPRING_DATASOURCE_URL` | local H2 URL in dev | Production PostgreSQL JDBC URL; required in prod |
+| `SPRING_DATASOURCE_USERNAME` | `sa` in dev | Production database user; required in prod |
+| `SPRING_DATASOURCE_PASSWORD` | empty in dev | Production database password; required in prod |
 
-There is no hardcoded production database password; set `SPRING_DATASOURCE_PASSWORD` in the runtime environment.
+There is no hardcoded production database password. The six-fleet catalog and demo accounts are seeded idempotently on startup; set `VELORA_SEED_ACCOUNTS=false` to skip account seeding.
+
+## Fly.io deployment
+
+The Fly app is `velora-backend`. Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the Dockerfile remotely and deploys it. The GitHub Actions repository secret `FLY_API_TOKEN` must contain a Fly API token with deploy access.
+
+Fly runtime secrets:
+
+```powershell
+flyctl secrets set `
+  SPRING_DATASOURCE_URL='jdbc:postgresql://HOST/DB' `
+  SPRING_DATASOURCE_USERNAME='USER' `
+  SPRING_DATASOURCE_PASSWORD='PASSWORD' `
+  VELORA_JWT_SECRET='LONG_RANDOM_SECRET' `
+  VELORA_CORS_ORIGINS='https://YOUR_VERCEL_DOMAIN' `
+  VELORA_SEED_ADMIN_PASSWORD='ADMIN_PASSWORD' `
+  VELORA_SEED_DEMO_PASSWORD='RIDER_PASSWORD' `
+  --app velora-backend
+```
+
+Health check: `https://velora-backend.fly.dev/actuator/health`.
+
+The `VELORA_CORS_ORIGINS` value must include the deployed Vercel frontend origin; comma-separate multiple origins if needed.
 
 ## Demo accounts
 

@@ -1,9 +1,9 @@
 # Production profile: the runtime environment supplies the datasource and JWT secret via env vars.
 spring:
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/velora}
-    username: ${SPRING_DATASOURCE_USERNAME:postgres}
-    password: ${SPRING_DATASOURCE_PASSWORD:}
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
     open-in-view: false
@@ -25,4 +25,8 @@ velora:
     secret: ${VELORA_JWT_SECRET}
     expiration-ms: ${VELORA_JWT_EXPIRATION_MS:86400000}
   cors:
-    allowed-origins: ${VELORA_CORS_ORIGINS:http://localhost:5173}
+    allowed-origins: ${VELORA_CORS_ORIGINS}
+  seed:
+    accounts-enabled: ${VELORA_SEED_ACCOUNTS:true}
+    admin-password: ${VELORA_SEED_ADMIN_PASSWORD}
+    demo-password: ${VELORA_SEED_DEMO_PASSWORD}

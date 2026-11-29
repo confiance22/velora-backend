@@ -42,7 +42,11 @@ There is no hardcoded production database password. The six-fleet catalog and de
 
 ## Fly.io deployment
 
-The Fly app is `velora-backend`. Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the Dockerfile remotely and deploys it. The GitHub Actions repository secret `FLY_API_TOKEN` must contain a Fly API token with deploy access.
+The Fly app is `velora-backend`. Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the Dockerfile remotely and deploys it. The GitHub Actions repository secret `FLY_API_TOKEN` must contain a Fly deploy token scoped to that app:
+
+```powershell
+flyctl tokens create deploy -a velora-backend -n velora-backend-github-actions
+```
 
 Fly runtime secrets:
 
